@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const prefix = 'pdf-korrektur:' + encodeURIComponent(scope) + ':';
-const cacheName = prefix + '4e0881c732700278';
+const cacheName = prefix + 'c3774b732efc8442';
 const appFiles = [
   'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'
 ].map(file => new URL(file, scope).href);

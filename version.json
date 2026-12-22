@@ -1,13 +1,13 @@
 {
-  "version": "2.3",
-  "date": "2026-12-22",
+  "version": "2.4",
+  "date": "2026-12-23",
   "changes": [
-    "Fehlende Buchstaben sucht die App nun auch in anderen Teilen derselben Schrift in der PDF.",
-    "Mit „Ersatzschrift testen“ kannst du die Auswahl in Didact Gothic ansehen. Die Schriftgröße bleibt gleich. Über „Übernehmen“ bestätigst du die Vorschau."
+    "Grün hinterlegte Formularfelder lassen sich jetzt auch dann anklicken, wenn sie leer sind. Beim normalen Speichern bleiben sie ausfüllbar.",
+    "In Datumsfeldern kannst du das Datum eintippen oder „Heute einsetzen“ wählen. Bei „Ort und Datum“ bleibt der Ort stehen."
   ],
   "offlineChanges": [
-    "Fehlende Buchstaben sucht die App nun auch in anderen Teilen derselben Schrift in der PDF.",
-    "Mit „Ersatzschrift testen“ kannst du die Auswahl in Didact Gothic ansehen. Die Schriftgröße bleibt gleich. Über „Übernehmen“ bestätigst du die Vorschau."
+    "Grün hinterlegte Formularfelder lassen sich jetzt auch dann anklicken, wenn sie leer sind. Beim normalen Speichern bleiben sie ausfüllbar.",
+    "In Datumsfeldern kannst du das Datum eintippen oder „Heute einsetzen“ wählen. Bei „Ort und Datum“ bleibt der Ort stehen."
   ],
-  "build": "4e0881c732700278"
+  "build": "c3774b732efc8442"
 }

@@ -223,6 +223,7 @@ h1 em {font-style:normal;color:var(--teal)}
   background:#00816f0b;box-shadow:inset 0 0 0 1px #08716760;
 }
 #hits.targeting .hit {cursor:crosshair}
+#hits .formHit {background:#0b8d7a10;box-shadow:inset 0 0 0 1px #0f756947;border-radius:3px}
 #hits .hit.selected,#hits .hit:focus-visible {
   box-shadow:none;outline:1.5px solid #14766c;outline-offset:1px;background:#14766c14;
 }
@@ -248,6 +249,11 @@ h1 em {font-style:normal;color:var(--teal)}
   border-radius:0;border-top:1px solid #e8efed;
 }
 #matches button:focus-visible {outline-offset:-3px}
+#matches .resultHead {color:var(--teal);background:var(--soft);font-size:13px;font-weight:650;padding:8px var(--inset)}
+#matches .fieldItem {line-height:1.35;padding-block:9px}
+#matches .fieldItem span,#matches .fieldItem small {display:block}
+#matches .fieldItem span {font-weight:600}
+#matches .fieldItem small {font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #matches button.selected,#matches button[aria-pressed=true] {background:var(--pale);color:var(--teal)}
 @media (hover:hover) {
   #matches button:hover {background:var(--soft);color:var(--teal)}
@@ -276,6 +282,10 @@ h1 em {font-style:normal;color:var(--teal)}
   resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;
 }
 .toolsPanel,#indent {margin-top:13px}
+#edit .fieldDraft:not(.multiline) {height:64px;min-height:50px;resize:none}
+#edit #todayDate {margin-top:12px;width:100%;min-height:42px;color:var(--teal);background:var(--soft);border-color:#b9d8d1;gap:8px;font-size:14px}
+#todayDate svg {width:18px;height:18px}
+#draftLabel {overflow-wrap:anywhere}
 .tick {font-size:14px;line-height:1.4;cursor:pointer;min-height:34px}
 #reference {font-size:13px;width:100%;min-height:39px;padding:7px 8px;gap:6px;white-space:normal}
 #reference {margin-top:7px}
@@ -627,6 +637,17 @@ html.siteHost #applyBar {padding-bottom:max(58px,calc(64px - var(--safe-b)))}
 @media (max-height:500px) {
   html.siteHost #applyBar {padding-bottom:48px}
 }
+
+
+.homeLinks #downloadApp {
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;line-height:1.25;
+  min-height:38px;padding:4px 8px;border-radius:8px;font-size:13px;font-weight:550;
+  color:var(--teal);text-decoration:none;touch-action:manipulation
+}
+.homeLinks #downloadApp svg {width:17px;height:17px}
+.homeLinks #downloadApp:focus-visible {outline:3px solid #63b2a5;outline-offset:2px}
+@media (hover:hover) {.homeLinks #downloadApp:hover {background:var(--soft)}}
+@media (max-width:510px) {.homeLinks {flex-wrap:wrap;column-gap:4px;row-gap:0}.homeLinks #versionButton {flex:1 0 100%}}
 </style>
 </head>
 <body data-mode="text" data-loaded="no">
@@ -712,6 +733,7 @@ html.siteHost #applyBar {padding-bottom:max(58px,calc(64px - var(--safe-b)))}
 <div class="homeLinks">
 <button class="plain" id="versionButton" title="Was ist neu?"></button>
 <button class="plain" id="shareLink" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-5 1 4-4a4.25 4.25 0 0 1 6 6l-3 3m-3-1-4 4a4.25 4.25 0 0 1-6-6l3-3"/></svg>App-Link kopieren</button>
+
 </div>
 </footer>
 </section>
@@ -725,11 +747,12 @@ html.siteHost #applyBar {padding-bottom:max(58px,calc(64px - var(--safe-b)))}
 <div id="matches"></div><div id="matchCount"></div>
 </div>
 <div id="edit" hidden>
-<div class="titleRow"><h2>Text bearbeiten</h2><button class="icon" id="closeEdit" aria-label="Bearbeitung schließen"><svg><use href="#i-close"/></svg></button></div>
+<div class="titleRow"><h2 id="editTitle">Text bearbeiten</h2><button class="icon" id="closeEdit" aria-label="Bearbeitung schließen"><svg><use href="#i-close"/></svg></button></div>
 <div class="editScroll">
 <div id="fontBox"><span id="letters">Aa</span><div><small>Originalschrift</small><b id="fontName"></b><span id="fontDetail"></span></div></div>
 <div class="subhead"><label for="draft" id="draftLabel">Text der Zeile</label><button class="link" id="expand" hidden>+ Dazunehmen</button></div>
 <textarea id="draft" maxlength="4000" rows="3" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+<button id="todayDate" type="button" class="outline action" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 15l2.5 2.5 5-5"/></svg><span>Heute einsetzen</span></button>
 <div class="toolsPanel" id="numberBox" hidden>
 <label class="tick"><input id="locked" type="checkbox" checked>Einerstelle festhalten</label>
 <button id="reference" class="outline action"><svg><use href="#i-target"/></svg><span>An anderer Zahl ausrichten</span></button>
@@ -739,7 +762,7 @@ html.siteHost #applyBar {padding-bottom:max(58px,calc(64px - var(--safe-b)))}
 <button class="link" id="reflow" hidden>Wortabstände neu setzen</button>
 <div id="feedback" aria-live="polite"></div>
 <div id="statementNote" hidden>Diese Seite erhält beim Bearbeiten die Kennzeichnung „Bearbeitete Kopie“.</div>
-<button class="link" id="systemFont" hidden>Originalschrift auf diesem Gerät suchen</button><div class="fontTools"><button class="link" id="chooseTTF">Aa　TTF-Datei wählen …</button><button class="link" id="clearTTF" hidden>Zurücksetzen</button></div>
+<button class="link" id="systemFont" hidden>Originalschrift auf diesem Gerät suchen</button><div class="fontTools" id="fontTools"><button class="link" id="chooseTTF">Aa　TTF-Datei wählen …</button><button class="link" id="clearTTF" hidden>Zurücksetzen</button></div>
 <p id="fontChoice" hidden></p>
 </div>
 <div id="applyBar">
@@ -782,6 +805,8 @@ html.siteHost #applyBar {padding-bottom:max(58px,calc(64px - var(--safe-b)))}
 <button id="versionHelp" class="link"></button>
 <h3>Beispiele zum Ausprobieren</h3>
 <div id="examples"><button data-example="post">Post vom Meer</button><button data-example="weekly">Wochenplan</button><button data-example="place">Stellengerecht rechnen</button><button data-example="rub">Radierübungen</button></div>
+<h3>Formular ausfüllen</h3>
+<p>Tippe unter „Text bearbeiten“ auf ein grün hinterlegtes Textfeld oder wähle es in der Liste aus. Du kannst auch leere Felder ausfüllen. Bei „Ort und Datum“ ergänzt „Heute einsetzen“ das Datum hinter dem Ort. Du kannst das Datum auch selbst eingeben. Wähle „Übernehmen“ und dann „Speichern“. Beim normalen Speichern bleiben die Felder ausfüllbar.</p>
 <h3>Text bearbeiten</h3>
 <p>Wähle eine Zeile. Prüfe die Vorschau und tippe auf „Übernehmen“. Die App sucht fehlende Buchstaben zuerst in weiteren Teilen derselben Schrift in der PDF. Fehlt ein Zeichen weiterhin, tippe auf „Ersatzschrift testen“. Die Vorschau zeigt die Auswahl in Didact Gothic. Mit „Übernehmen“ bestätigst du den Wechsel. Für die exakte Schrift kannst du stattdessen eine passende TTF-Datei wählen, die du einbetten darfst. Sie bleibt für weitere Änderungen in der geöffneten PDF verfügbar. Zum Ausrichten einzelner Zahlen wählst du die Zahl und dann „An anderer Zahl ausrichten“. Wähle anschließend die Zahl darüber oder darunter. Die gestrichelte Hilfslinie erscheint nur in der Vorschau.</p>
 <h3>Radieren</h3><p>Mit dem Pinsel radierst du frei, mit dem Marker ziehst du einen geraden Streifen. Nach der ersten Stifteingabe verschiebt ein Finger die Seite. Zwei Finger ändern den Zoom. Wähle „Bewegen“, wenn du mit dem Finger nur die Seite verschieben möchtest.</p>
@@ -794,17 +819,17 @@ html.siteHost #applyBar {padding-bottom:max(58px,calc(64px - var(--safe-b)))}
 <noscript>Bitte öffne die HTML-Datei in einem Browser mit aktiviertem JavaScript.</noscript>
 <script type="application/json" id="app-release">
 {
-  "version": "2.3",
-  "date": "2026-12-22",
+  "version": "2.4",
+  "date": "2026-12-23",
   "changes": [
-    "Fehlende Buchstaben sucht die App nun auch in anderen Teilen derselben Schrift in der PDF.",
-    "Mit „Ersatzschrift testen“ kannst du die Auswahl in Didact Gothic ansehen. Die Schriftgröße bleibt gleich. Über „Übernehmen“ bestätigst du die Vorschau."
+    "Grün hinterlegte Formularfelder lassen sich jetzt auch dann anklicken, wenn sie leer sind. Beim normalen Speichern bleiben sie ausfüllbar.",
+    "In Datumsfeldern kannst du das Datum eintippen oder „Heute einsetzen“ wählen. Bei „Ort und Datum“ bleibt der Ort stehen."
   ],
   "offlineChanges": [
-    "Fehlende Buchstaben sucht die App nun auch in anderen Teilen derselben Schrift in der PDF.",
-    "Mit „Ersatzschrift testen“ kannst du die Auswahl in Didact Gothic ansehen. Die Schriftgröße bleibt gleich. Über „Übernehmen“ bestätigst du die Vorschau."
+    "Grün hinterlegte Formularfelder lassen sich jetzt auch dann anklicken, wenn sie leer sind. Beim normalen Speichern bleiben sie ausfüllbar.",
+    "In Datumsfeldern kannst du das Datum eintippen oder „Heute einsetzen“ wählen. Bei „Ort und Datum“ bleibt der Ort stehen."
   ],
-  "build": "4e0881c732700278"
+  "build": "c3774b732efc8442"
 }
 </script>
 <script type="text/plain" id="licenses">
@@ -1670,14 +1695,43 @@ function signature(doc){
     }
     return walk(fields)
 }
+// Widgets are not part of the text streams. Keep the whole rectangle active,
+// including its blank part, and keep the original field name for the PDF.
+function editableWidget(a){
+    return a.subtype==='Widget'&&a.fieldType==='Tx'&&!a.readOnly&&!a.hidden&&
+        !(a.annotationFlags&(1|2|32|64|128|512))&&!(a.fieldFlags&(1|8192|1048576|33554432))&&
+        typeof a.fieldName==='string'&&!!a.fieldName&&typeof a.id==='string'&&
+        Array.isArray(a.rect)&&a.rect.length===4&&a.rect.every(Number.isFinite)
+}
+const fieldValue=a=>String(a.fieldValue??'').replace(/\r\n?/g,'\n');
+async function textFields(pg,vp){
+    const annotations=await pg.getAnnotations({intent:'display'}),items=[];
+    for(const a of annotations){
+        if(!editableWidget(a))continue;
+        const [u,v,r,b]=vp.convertToViewportRectangle(a.rect);
+        const x=Math.max(0,Math.min(u,r)),y=Math.max(0,Math.min(v,b));
+        const w=Math.min(vp.width,Math.max(u,r))-x,h=Math.min(vp.height,Math.max(v,b))-y;
+        if(!(w>0&&h>0))continue;
+        const id='field-'+items.length, name=a.fieldName;
+        const label=a.alternativeText?.trim()||name.split('.').pop().replace(/[-_]+/g,' ');
+        const hint=label+' '+name;
+        items.push({id,ids:[id],field:true,widget:a.id,name,label,x,y,w,h,text:fieldValue(a),
+            multi:!!a.multiLine,limit:a.maxLen>0?a.maxLen:0,
+            date:/datum|\bdate\b/i.test(hint),place:/ort|stadt|place/i.test(hint)&&/datum|date/i.test(hint)})
+    }
+    return items.sort((a,b)=>a.y-b.y||a.x-b.x)
+}
 async function inspect(bytes,pageIndex,pdfPage){
     const vp=pdfPage.getViewport({scale:1}),tc=await pdfPage.getTextContent({disableNormalization:true});
     const pageText=tc.items.map(i=>i.str||'').join('\n'),hasCopyLabel=pageText.replace(/\s+/g,'').includes(MARK.replace(' ',''));
-    const info={pageIndex,width:vp.width,height:vp.height,lines:[],statement:hasCopyLabel||isStatement(pageText),hasCopyLabel,viewport:vp};
+    const info={pageIndex,width:vp.width,height:vp.height,lines:[],fields:[],statement:hasCopyLabel||isStatement(pageText),hasCopyLabel,viewport:vp};
     try{
         const doc=await L.PDFDocument.load(bytes.slice(),{updateMetadata:false});
         info.pageCount=doc.getPageCount();
         if(signature(doc)){info.signed=true;error('Digital signierte PDFs werden nicht bearbeitet.')}
+        if(!read(read(doc.catalog,'AcroForm'),'XFA')){
+            info.fields=await textFields(pdfPage,vp).catch(()=>[])
+        }
         const page=doc.getPage(pageIndex),source=streams(page),operands=sites(source);
         const opList=await pdfPage.getOperatorList({annotationMode:JS.AnnotationMode.DISABLE});
         const lines=group(describe(doc,page,pdfPage,opList,operands,vp));
@@ -1890,7 +1944,69 @@ async function markPage(doc,page,vp){
     page.drawText(MARK,{x,y,size:size*scale,rotate:rotation,font,color:L.rgb(.62,.15,.08)})
 }
 const overlaps=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>.25&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>.25;
+async function fillWidget(bytes,info,line,value){
+    if(info.signed||!info.fields?.includes(line))error('Wähle ein beschreibbares Formularfeld aus.');
+    const text=String(value).replace(/\r\n?/g,'\n');
+    if(!line.multi&&text.includes('\n'))error('Dieses Formularfeld hat nur eine Zeile.');
+    if(/[\0-\x09\x0b-\x1f]/.test(text))error('Dieses Formularfeld enthält ungültige Zeichen.');
+    if(line.limit&&text.length>line.limit)error('Dieses Feld erlaubt höchstens '+line.limit+' Zeichen.');
+    // Saving a preview must never modify the live document or the undo stack.
+    const open=data=>JS.getDocument({data:data.slice(),isEvalSupported:false,verbosity:0});
+    const task=open(bytes);
+    let checkTask;
+    try{
+        const pdf=await task.promise,pg=await pdf.getPage(info.pageIndex+1);
+        const fields=await pg.getAnnotations({intent:'display'});
+        const original=fields.find(a=>a.id===line.widget&&a.fieldName===line.name);
+        if(!original||!editableWidget(original)||fieldValue(original)!==line.text)error('Wähle das Formularfeld bitte erneut aus.');
+        const group=(await pdf.getFieldObjects())?.[line.name];
+        const ids=new Set([line.widget]);
+        if(Array.isArray(group))for(const f of group){
+            if(f.type==='text'&&f.id&&!f.readOnly)ids.add(f.id)
+        }
+        for(const id of ids)pdf.annotationStorage.setValue(id,{value:text});
+        let out=await pdf.saveDocument();
+        // A separate widget can inherit /V from a parent. Keep the canonical
+        // value on that field, so subsequent edits by other viewers work too.
+        const album=await L.PDFDocument.load(out,{updateMetadata:false});
+        let rewrite=false;
+        for(const [ref,w] of album.context.enumerateIndirectObjects()){
+            const key=ref.objectNumber+'R'+(ref.generationNumber||'');
+            if(!ids.has(key)||str(w,'Subtype')!=='Widget')continue;
+            let owner=w;
+            const parents=new Set();
+            while(owner&&!read(owner,'T')&&!parents.has(owner)){
+                parents.add(owner);owner=read(owner,'Parent')
+            }
+            if(!owner||parents.has(owner))error('Die Zuordnung des Formularfelds ist unklar.');
+            if(owner!==w){
+                owner.set(K('V'),L.PDFHexString.fromText(text));w.delete(K('V'));rewrite=true
+            }
+        }
+        if(info.statement&&!info.hasCopyLabel){
+            await markPage(album,album.getPage(info.pageIndex),info.viewport);rewrite=true
+        }
+        if(rewrite){
+            out=await album.save({updateFieldAppearances:false})
+        }
+        checkTask=open(out);
+        const doc=await checkTask.promise,page=await doc.getPage(info.pageIndex+1);
+        const widgets=await page.getAnnotations({intent:'display'});
+        const changed=widgets.find(a=>a.id===line.widget&&a.fieldName===line.name);
+        if(doc.numPages!==info.pageCount||!changed||fieldValue(changed)!==text)
+            error('Das Formular konnte den Eintrag nicht speichern. Die PDF bleibt unverändert.');
+        const current=new Map(widgets.map(a=>[a.id,a]));
+        if(fields.some(a=>a.subtype==='Widget'&&a.fieldName!==line.name&&
+            (!current.has(a.id)||fieldValue(current.get(a.id))!==fieldValue(a))))
+            error('Ein anderes Formularfeld hat sich verändert. Der Eintrag wurde nicht übernommen.');
+        return {bytes:out,focus:line,source:'Beim normalen Speichern bleibt das Feld ausfüllbar.'}
+    }finally{
+        if(checkTask)await checkTask.destroy().catch(()=>{});
+        await task.destroy().catch(()=>{})
+    }
+}
 async function revise(bytes,info,line,value,{fontBytes=null,align=true,reference=null,reflow=false}={}){
+    if(line?.field)return fillWidget(bytes,info,line,value);
     if(info.issue)error(info.issue);
     if(!line?.parts?.length)error('Klicke zuerst auf eine Textstelle.');
     const input=clean(String(value)),text=input.trim();
@@ -2338,7 +2454,7 @@ async function render(){
   info=data;await paint;
   if(id!==viewId)return;
   list();hits();
-  if(!info.lines.length&&mode==='text'&&$('inspector').hidden)notify($('listHelp').textContent);
+  if(!info.lines.length&&!info.fields?.length&&mode==='text'&&$('inspector').hidden)notify($('listHelp').textContent);
   persistSoon()
 }
 function visibleScale(){
@@ -2408,7 +2524,7 @@ function hits(){
   const wrap=$('hits');wrap.replaceChildren();if(!info)return;
   wrap.classList.toggle('hints',hints);wrap.classList.toggle('targeting',targeting);
   const frag=document.createDocumentFragment();
-  for(const item of info.lines){
+  for(const item of info.fields?.length?[...info.lines,...info.fields]:info.lines){
     const selected=line?.ids.includes(item.id);
     if(selected&&item.id!==line.id)continue;
     if(targeting&&item.numberX==null)continue;
@@ -2416,7 +2532,10 @@ function hits(){
     if(!box)continue;
     const el=document.createElement('button');
     el.className='hit'+(selected||item.id===ref?.id?' selected':'');el.dataset.id=item.id;
-    el.setAttribute('aria-label',item.text);el.title=item.text;
+    if(item.field){
+      el.classList.add('formHit');el.dataset.fieldName=item.name;
+      el.title=item.label;el.setAttribute('aria-label',item.label+(item.text?' · '+item.text:' · leeres Feld'))
+    }else{el.setAttribute('aria-label',item.text);el.title=item.text}
     el.style.left=100*box.x/info.width+'%';el.style.width=100*Math.max(3,box.w)/info.width+'%';
     el.style.top=100*box.y/info.height+'%';el.style.height=100*box.h/info.height+'%';
     el.onclick=()=>choose(item);frag.append(el);
@@ -2433,14 +2552,24 @@ function list(){
   if(!info)return;
   const q=$('query').value.trim().toLocaleLowerCase('de');
   const lines=info.lines.filter(l=>l.text.toLocaleLowerCase('de').includes(q));
-  say('listHelp',info.issue||(info.lines.length?'Wähle eine Zeile in der PDF oder in der Liste.':'Kein bearbeitbarer Text gefunden. Scans und Bilder kannst du unter „Radieren“ bearbeiten.'));
+  const fields=(info.fields||[]).filter(f=>(f.label+' '+f.name+' '+f.text).toLocaleLowerCase('de').includes(q));
+  say('listHelp',info.fields?.length?'Tippe auf ein grün hinterlegtes Feld oder wähle es hier aus.':info.issue||(info.lines.length?'Wähle eine Zeile in der PDF oder in der Liste.':'Kein bearbeitbarer Text gefunden. Scans und Bilder kannst du unter „Radieren“ bearbeiten.'));
   const frag=document.createDocumentFragment();
+  function heading(value){const h=document.createElement('h3');h.className='resultHead';h.textContent=value;frag.append(h)}
+  if(fields.length)heading('Formularfelder ('+fields.length+')');
+  for(const f of fields){
+    const b=document.createElement('button'),title=document.createElement('span'),value=document.createElement('small');
+    b.className='fieldItem';title.textContent=f.label;value.textContent=f.text||'Leer';
+    b.append(title,value);b.onclick=()=>choose(f,true);frag.append(b)
+  }
+  if(fields.length&&lines.length)heading('Text in der PDF');
   for(const l of lines){
     const b=document.createElement('button');b.textContent=l.text;b.title=l.text;
     b.onclick=()=>choose(l,true);frag.append(b)
   }
   $('matches').replaceChildren(frag);
-  say('matchCount',lines.length+(lines.length===1?' Textstelle':' Textstellen')+' auf dieser Seite')
+  const total=lines.length+fields.length;
+  say('matchCount',total+(total===1?' Textstelle':' Textstellen')+' auf dieser Seite')
 }
 $('query').oninput=list;
 on('showList',()=>run('Text wird übernommen …',async()=>{
@@ -2467,27 +2596,47 @@ function choose(item,fromList=false){
   if(needEdit()){
     run('Text wird übernommen …',async()=>{
       if(!await commit())return;
-      const match=info.lines.find(t=>t.id===item.id&&t.text===item.text)||info.lines.find(t=>t.text===item.text&&Math.abs(t.y-item.y)<.5&&Math.abs(t.x-item.x)<.5);
+      const match=item.field?info.fields?.find(f=>f.widget===item.widget&&f.name===item.name):
+        info.lines.find(t=>t.id===item.id&&t.text===item.text)||info.lines.find(t=>t.text===item.text&&Math.abs(t.y-item.y)<.5&&Math.abs(t.x-item.x)<.5);
       if(match)select(match,fromList);else notify('Bitte wähle die nächste Zeile erneut aus.')
     })
   }else select(item,fromList)
 }
 function select(item,fromList=false){
   deselect();line=item;panel(true);
+  const field=!!line.field;
+  say('editTitle',field?'Formular ausfüllen':'Text bearbeiten');
+  say('draftLabel',field?line.label:'Text der Zeile');
+  draft.classList.toggle('fieldDraft',field);draft.classList.toggle('multiline',!!line.multi);
+  draft.placeholder=field?(line.place?'Ort, TT.MM.JJJJ':line.date?'TT.MM.JJJJ':'Text eingeben'):'';
+  draft.maxLength=field?(line.limit||100000):4000;
   draft.value=line.text;
   $('locked').checked=true;
+  show('fontBox',!field);show('fontTools',!field);show('todayDate',!!line.date);
+  if(!field){
   say('fontName',line.name||'PDF-Schrift');$('letters').style.color=line.color||'';
   say('fontDetail',line.size.toLocaleString('de',{maximumFractionDigits:2})+' pt · '+(line.embedded?'Eingebettet':'PDF-Schrift'));
-  show('systemFont',typeof window.queryLocalFonts==='function'&&!info.statement);
-  show('statementNote',info.statement);show('indent',!info.statement);
+  }
+  show('systemFont',!field&&typeof window.queryLocalFonts==='function'&&!info.statement);
+  show('statementNote',info.statement);show('indent',!field&&!info.statement);
   show('numberBox',line.numberX!=null&&!info.statement);
-  show('reflow',line.parts.length>1&&!info.statement);
-  show('expand',!!engine.next(info,line)&&!info.statement);
+  show('reflow',!field&&line.parts.length>1&&!info.statement);
+  show('expand',!field&&!!engine.next(info,line)&&!info.statement);
   $('edit').querySelector('.editScroll').scrollTop=0;
   queueEdit();hits();
   if(fromList||mobile.matches)requestAnimationFrame(()=>reveal(item.id));
-  if(!mobile.matches){draft.focus({preventScroll:true});draft.setSelectionRange(draft.value.length,draft.value.length)}
+  if(!mobile.matches||field){draft.focus({preventScroll:true});draft.setSelectionRange(draft.value.length,draft.value.length)}
 }
+on('todayDate',()=>{
+  if(!line?.date)return;
+  const now=new Date(),two=n=>String(n).padStart(2,'0');
+  const today=two(now.getDate())+'.'+two(now.getMonth()+1)+'.'+now.getFullYear();
+  const raw=draft.value.trimEnd(),dateAtEnd=/(?:^|,\s*|\s+)(?:\d{1,4}[.\/-]?\d{0,2}[.\/-]?\d{0,4}|TT\.MM\.JJJJ)$/i;
+  const place=line.place?raw.replace(dateAtEnd,'').trimEnd().replace(/,\s*$/,''):'';
+  const value=place?place+', '+today:today;
+  if(line.limit&&value.length>line.limit){notify('Das Datum passt nicht in dieses Feld. Bitte gib es von Hand ein.');return}
+  draft.value=value;draft.focus({preventScroll:true});draft.setSelectionRange(value.length,value.length);queueEdit()
+});
 function deselect(){
   ++previewId;clearTimeout(previewTimer);previewWork=preview=ref=line=face=null;
   before=targeting=reflow=false;draft.value='';show('clearTTF',false);show('fontChoice',false);
@@ -2520,11 +2669,16 @@ function indent(delta){
   draft.value=delta>0?' '+s:s.slice(1);if(line.numberX!=null)$('locked').checked=false;ref=null;setTarget(false);queueEdit()
 }
 on('more',()=>indent(1));on('less',()=>indent(-1));
-draft.oninput=()=>{
+draft.oninput=e=>{
+  if(line?.place&&!e.isComposing&&/,\d/.test(draft.value)&&draft.value.length<draft.maxLength){
+    const caret=draft.selectionStart;
+    draft.value=draft.value.replace(/,(?=\d)/,', ');
+    draft.setSelectionRange(caret+1,caret+1)
+  }
   if(line?.numberX!=null&&draft.value.length-draft.value.trimStart().length!==line.indent){$('locked').checked=false;ref=null;setTarget(false)}
   queueEdit()
 };
-draft.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run('Text wird übernommen …',commit)}};
+draft.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&(!line?.multi||e.ctrlKey||e.metaKey)){e.preventDefault();run('Text wird übernommen …',commit)}};
 on('systemFont',async()=>{
   const here=line;
   try{
@@ -2570,7 +2724,8 @@ function queueEdit(){
   show('compare',false);$('apply').disabled=true;offerFallback(false);
   controls();hits();
   if(!needEdit()){
-    feedback(line.numberX!=null&&$('locked').checked?'Bei einer kürzeren Zahl bleibt die Einerstelle an ihrem Platz. Mit + und − änderst du den Einzug.':'Beim Tippen erscheint die Vorschau. Die Schriftgröße bleibt gleich.');
+    feedback(line.field?(line.place?'Gib das Datum hinter dem Ort ein oder wähle „Heute einsetzen“.':line.date?'Gib das Datum ein oder wähle „Heute einsetzen“.':'Beim normalen Speichern bleibt das Feld ausfüllbar.'):
+      line.numberX!=null&&$('locked').checked?'Bei einer kürzeren Zahl bleibt die Einerstelle an ihrem Platz. Mit + und − änderst du den Einzug.':'Beim Tippen erscheint die Vorschau. Die Schriftgröße bleibt gleich.');
     if(old)refresh();return
   }
   feedback('Vorschau wird erstellt …');
